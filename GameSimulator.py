@@ -59,12 +59,7 @@ def swap_cards(decks, starting_card_ids, supply):
 
     for new_card in dealt[:SWAPS_PER_FIGHT]:
         cards = random.choice(decks).card_list
-        # NOTE: real swaps are not random. Players bet on a fighter to win or lose, so
-        # they remove the lowest cards (to help) or the highest (to hurt) most often, and
-        # middle cards tend to stay: a U-shaped distribution. The card added likely follows the same goal.
-        # Players also tend to pile onto the same fighter, though that may be suboptimal.
-        # Measured card values for ranking swaps in the 1-5 game, on the scale of plain
-        # cards: 1 charge = 2.6, 2 charge = 4.1, 4 drain = 1.9, 5 drain = 3.3, dodge = 3.0.
+        # Real players do not swap at random: see RiggedSimulator.py
         removed = cards.pop(random.randrange(len(cards)))
         cards.append(new_card)
         if id(removed) not in starting_card_ids:
@@ -77,7 +72,8 @@ def run_fight(red_deck, blue_deck, **bout_rules):
     """Fight one bout, then return played cards to each fighter's deck.
 
     Returns:
-        str: How the fight ended (one of OUTCOMES).
+        tuple[str, str]: The winner ('red_corner', 'blue_corner' or 'draw') and
+            how the fight ended (one of OUTCOMES).
     """
     bout = Bout(red_deck, blue_deck, fight_allows_draw=True, **bout_rules)
     bout.fight_bout()
@@ -87,18 +83,22 @@ def run_fight(red_deck, blue_deck, **bout_rules):
 
     result = bout.get_results()
     if result['punch_ko_win']:
-        return 'punch_ko'
-    if result['tko_win']:
-        return 'tko'
-    return 'draw' if result['winner'] == 'draw' else 'decision'
+        outcome = 'punch_ko'
+    elif result['tko_win']:
+        outcome = 'tko'
+    else:
+        outcome = 'draw' if result['winner'] == 'draw' else 'decision'
+    return result['winner'], outcome
 
 
 def simulate_game(all_ones_charge=False, num_cancel_cards=6, max_value=MAX_CARD_VALUE,
-                  punch_ko_threshold=PUNCH_KO_THRESHOLD, **bout_rules):
+                  punch_ko_threshold=PUNCH_KO_THRESHOLD, swap=swap_cards, **bout_rules):
     """Play one six-fight game.
 
+    Args are as in simulate_games.
+
     Returns:
-        list[str]: How each fight ended, in schedule order.
+        list[tuple[str, str]]: Each fight's winner and outcome, in schedule order.
     """
     supply = FightCardSupply(all_ones_charge, num_cancel_cards, max_value)
     decks = {name: FighterDeck(max_value) for name in FIGHTERS}
@@ -108,7 +108,7 @@ def simulate_game(all_ones_charge=False, num_cancel_cards=6, max_value=MAX_CARD_
 
     outcomes = []
     for red, blue in SCHEDULE:
-        swap_cards((decks[red], decks[blue]), starting_card_ids, supply)
+        swap((decks[red], decks[blue]), starting_card_ids, supply)
         outcomes.append(run_fight(decks[red], decks[blue],
                                   punch_ko_threshold=punch_ko_threshold, **bout_rules))
     return outcomes
@@ -116,7 +116,7 @@ def simulate_game(all_ones_charge=False, num_cancel_cards=6, max_value=MAX_CARD_
 
 def simulate_games(num_games=10_000, random_seed=15, all_ones_charge=False,
                    num_cancel_cards=6, max_value=MAX_CARD_VALUE,
-                   punch_ko_threshold=PUNCH_KO_THRESHOLD, **bout_rules):
+                   punch_ko_threshold=PUNCH_KO_THRESHOLD, swap=swap_cards, **bout_rules):
     """Play many full games.
 
     Args:
@@ -126,19 +126,22 @@ def simulate_games(num_games=10_000, random_seed=15, all_ones_charge=False,
         num_cancel_cards (int): Passed to GameDeck. Defaults to 6.
         max_value (int): Highest card value, 5 or 6. Defaults to 5.
         punch_ko_threshold (int): Gap needed for a punch KO. Defaults to 4.
+        swap (callable): How cards are swapped before each fight. Defaults to
+            swap_cards, which is fully random.
         **bout_rules: Other rule overrides passed to Bout, such as tko_threshold.
 
     Returns:
-        pd.DataFrame: One row per fight with columns game, fight (1-6) and outcome.
+        pd.DataFrame: One row per fight with columns game, fight (1-6), winner and outcome.
     """
     random.seed(random_seed)
     rows = [
-        (game, fight, outcome)
+        (game, fight, winner, outcome)
         for game in range(num_games)
-        for fight, outcome in enumerate(
-            simulate_game(all_ones_charge, num_cancel_cards, max_value, punch_ko_threshold, **bout_rules), start=1)
+        for fight, (winner, outcome) in enumerate(
+            simulate_game(all_ones_charge, num_cancel_cards, max_value, punch_ko_threshold, swap,
+                          **bout_rules), start=1)
     ]
-    return pd.DataFrame(rows, columns=['game', 'fight', 'outcome'])
+    return pd.DataFrame(rows, columns=['game', 'fight', 'winner', 'outcome'])
 
 
 def _add_totals(table):

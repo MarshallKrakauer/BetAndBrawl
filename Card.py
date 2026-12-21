@@ -16,7 +16,7 @@ class Card:
         charge_string (str): Human-readable description of the charge effect.
     """
 
-    def __init__(self, value=0, has_charge=False, is_cancel=False):
+    def __init__(self, value=0, has_charge=False, is_cancel=False, max_value=6):
         """Initialize a Card.
 
         Args:
@@ -26,6 +26,8 @@ class Card:
                 and values 3-4 trigger an all-meter reset. Defaults to False.
             is_cancel (bool): Whether this card is a cancel card, which forces
                 a draw for the round. Defaults to False.
+            max_value (int): Highest card value in this version of the game. In the
+                1-5 game, 4s and 5s drain and there are no reset cards. Defaults to 6.
         """
         # Set default values of cards
         self.charge = 0
@@ -37,7 +39,7 @@ class Card:
         if has_charge:
             if self.value in (1,2):
                 self.charge = 1
-            elif self.value in (5,6):
+            elif self.value in (max_value - 1, max_value):
                 self.charge = -1
             elif self.value in (3,4):
                 self.all_meter_reset = True

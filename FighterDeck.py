@@ -13,9 +13,15 @@ class FighterDeck:
         discard (list[Card]): Cards that have already been played.
     """
 
-    def __init__(self):
-        """Initialize a FighterDeck with one card of each value (1-6)."""
-        self.card_list = [Card(1), Card(2), Card(3), Card(4), Card(5), Card(6)]
+    def __init__(self, max_value=6):
+        """Initialize a FighterDeck with its six starting cards.
+
+        Args:
+            max_value (int): 6 for one card of each value 1-6. 5 for the 1-5
+                game, which has a second 3 as its sixth card. Defaults to 6.
+        """
+        values = [1, 2, 3, 3, 4, 5] if max_value == 5 else [1, 2, 3, 4, 5, 6]
+        self.card_list = [Card(value) for value in values]
         self.discard = []
 
     def __repr__(self):

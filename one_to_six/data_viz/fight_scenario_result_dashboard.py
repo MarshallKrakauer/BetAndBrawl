@@ -1,12 +1,15 @@
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+
+_DIR = os.path.dirname(os.path.abspath(__file__))
 
 st.title("Bet & Brawl Fight Simulator")
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("all_results.csv")
+    df = pd.read_csv(os.path.join(_DIR, "..", "all_results.csv"))
     df["red_corner_meter_advantage"] = df["red_meter"] - df["blue_meter"]
     return df
 

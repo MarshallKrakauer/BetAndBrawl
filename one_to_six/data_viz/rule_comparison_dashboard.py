@@ -10,7 +10,7 @@ st.title("Bet & Brawl Rule Comparison")
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("all_results.csv")
+    df = pd.read_csv(os.path.join(_DIR, "..", "all_results.csv"))
     df["red_corner_meter_advantage"] = df["red_meter"] - df["blue_meter"]
     df["fight_allows_draw"] = df["fight_allows_draw"].map(
         {True: "Allows Draws", False: "No Draws: Decision to Last Round Winner"}

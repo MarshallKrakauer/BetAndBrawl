@@ -1,7 +1,7 @@
 from itertools import product
 import pandas as pd
-from database import create_table, load_dataframe
-from Simulator import simulate_fights
+from one_to_six.database import RESULTS_CSV, create_table, load_dataframe
+from one_to_six.Simulator import simulate_fights
 
 
 FIGHT_LENGTHS       = [5, 6]
@@ -37,6 +37,6 @@ if __name__ == '__main__':
         results.append(df)
 
     all_result_df = pd.concat(results, axis=0, ignore_index=True)
-    all_result_df.to_csv('all_results.csv', index=False)
+    all_result_df.to_csv(RESULTS_CSV, index=False)
     load_dataframe(all_result_df)
     print(f"Done. {len(all_result_df)} rows loaded.")

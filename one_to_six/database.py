@@ -1,10 +1,13 @@
+import os
 import sqlite3
 import uuid
 import pandas as pd
 from datetime import datetime
 
 
-DB_PATH = 'fight_results.db'
+_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(_DIR, 'fight_results.db')
+RESULTS_CSV = os.path.join(_DIR, 'all_results.csv')
 
 
 def get_connection():
@@ -85,14 +88,14 @@ def load_dataframe(df):
     print(f"Loaded {len(df)} rows with fight_id={df['fight_id'].iloc[0]}")
 
 
-def load_csv(csv_path='all_results.csv'):
+def load_csv(csv_path=RESULTS_CSV):
     """Load a fight results CSV into the fight_results table.
 
     Adds a time_added timestamp and a fight_id UUID that is the same for
     every row in this load, making it easy to identify and remove a batch.
 
     Args:
-        csv_path (str): Path to the CSV file to load. Defaults to 'all_results.csv'.
+        csv_path (str): Path to the CSV file to load. Defaults to all_results.csv in this folder.
     """
     df = pd.read_csv(csv_path)
     df['time_added'] = datetime.now().isoformat()

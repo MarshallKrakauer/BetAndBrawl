@@ -1,6 +1,6 @@
 # Bet & Brawl Dashboards
 
-Two Streamlit dashboards are available for exploring fight simulation results.
+Two Streamlit dashboards are available for exploring fight simulation results from the 1 to 6 version of the game. Run all commands from the main project folder.
 
 ## Setup
 
@@ -9,9 +9,9 @@ Install dependencies:
 py -m pip install streamlit plotly pandas
 ```
 
-The dashboards read from `all_results.csv`. To regenerate it, run the simulator first:
+The dashboards read from `one_to_six/all_results.csv`. To regenerate it, run the simulator first:
 ```
-py main.py
+py -m one_to_six.main
 ```
 
 ---
@@ -24,7 +24,7 @@ Explores outcomes for a **single parameter combination**. Use the sidebar to fil
 
 **Run:**
 ```
-py -m streamlit run fight_scenario_result_dashboard.py
+py -m streamlit run one_to_six/data_viz/fight_scenario_result_dashboard.py
 ```
 
 ---
@@ -40,5 +40,5 @@ Compares outcomes **across different values of a rule parameter**. Select an X a
 
 **Run:**
 ```
-py -m streamlit run rule_comparison_dashboard.py
+py -m streamlit run one_to_six/data_viz/rule_comparison_dashboard.py
 ```

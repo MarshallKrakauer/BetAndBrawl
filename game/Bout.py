@@ -1,5 +1,5 @@
 import random
-from Card import Card
+from game.Card import Card
 
 
 class Bout:

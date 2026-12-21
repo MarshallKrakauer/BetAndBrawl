@@ -8,6 +8,6 @@ fight_results.db
 
 # Generated output
 heatmap.png
-data_viz/heatmap.png
+one_to_six/data_viz/heatmap.png
 .idea/workspace.xml
-data_viz/heatmap_tko_comparison.png
+one_to_six/data_viz/heatmap_tko_comparison.png

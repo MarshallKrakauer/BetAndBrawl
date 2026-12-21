@@ -15,9 +15,9 @@ aid is silent, or where players would make a choice, this simulation assumes:
 """
 import random
 import pandas as pd
-from Bout import Bout
-from FighterDeck import FighterDeck
-from GameDeck import GameDeck
+from game.Bout import Bout
+from game.FighterDeck import FighterDeck
+from game.GameDeck import GameDeck
 
 
 FIGHTERS = ('A', 'B', 'C', 'D')

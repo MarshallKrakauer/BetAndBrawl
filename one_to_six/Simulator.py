@@ -1,9 +1,9 @@
 import random
 import numpy as np
 import pandas as pd
-from Bout import Bout
-from FighterDeck import FighterDeck
-from GameDeck import GameDeck
+from game.Bout import Bout
+from game.FighterDeck import FighterDeck
+from game.GameDeck import GameDeck
 
 _RESULT_KEYS = [
     'draw_count',

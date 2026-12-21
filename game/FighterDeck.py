@@ -1,5 +1,5 @@
 import random
-from Card import Card
+from game.Card import Card
 
 class FighterDeck:
     """Represents an individual fighter's personal deck of cards.

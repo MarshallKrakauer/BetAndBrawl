@@ -21,9 +21,9 @@ The official version of the game uses cards numbered 1 to 5. Each of the four fi
 | 5 | 4 | 2 drain |
 | Dodge | - | 6 |
 
-Changed decks carry over from fight to fight, but each fighter's meter starts every fight at 0. Bet card payouts are in `betting_odds_1_to_5.csv`.
+Changed decks carry over from fight to fight, but each fighter's meter starts every fight at 0. Bet card payouts are in `bet_cards/betting_odds_1_to_5.csv`.
 
-An earlier version used cards numbered 1 to 6, with a punch KO at a gap of five and reset cards. `main.py`, `Simulator.py` and the dashboards still simulate that version.
+An earlier version used cards numbered 1 to 6, with a punch KO at a gap of five and reset cards. The `one_to_six` folder still simulates that version.
 
 ### Core Concepts
 
@@ -61,40 +61,41 @@ py RiggedSimulator.py
 
 Run the 1 to 6 parameter sweep:
 ```
-py main.py
+py -m one_to_six.main
 ```
 
-This sweeps all parameter combinations and outputs `all_results.csv`.
+This sweeps all parameter combinations and outputs `one_to_six/all_results.csv`.
 
 ## Dashboards
 
-See [DASHBOARDS.md](data_viz/DASHBOARDS.md) for full dashboard documentation.
+The dashboards show results from the 1 to 6 version. See [DASHBOARDS.md](one_to_six/data_viz/DASHBOARDS.md) for full dashboard documentation.
 
 **Fight Scenario Dashboard** — explore outcomes for a single rule set:
 ```
-py -m streamlit run data_viz/fight_scenario_result_dashboard.py
+py -m streamlit run one_to_six/data_viz/fight_scenario_result_dashboard.py
 ```
 
 **Rule Comparison Dashboard** — compare how outcomes shift across different values of a rule parameter:
 ```
-py -m streamlit run data_viz/rule_comparison_dashboard.py
+py -m streamlit run one_to_six/data_viz/rule_comparison_dashboard.py
 ```
 
 ## Project Structure
 
 | File | Description |
 |---|---|
-| `Bout.py` | Single fight simulation logic |
-| `Card.py` | Card definitions |
-| `FighterDeck.py` | Fighter's draw deck |
-| `GameDeck.py` | Full card pool |
 | `GameSimulator.py` | Full six-fight games with random card swaps |
 | `RiggedSimulator.py` | Full games where players swap cards to help their bets |
-| `betting_odds_1_to_5.csv` | Bet card payouts and their average value |
-| `Simulator.py` | Batch fight simulation (1 to 6 version) |
-| `main.py` | Parameter sweep entry point (1 to 6 version) |
-| `database.py` | SQLite result storage |
-| `data_viz/fight_scenario_result_dashboard.py` | Streamlit dashboard: compares odds of each outcome in single ruleset |
-| `data_viz/rule_comparison_dashboard.py` | Streamlit dashboard: compares results between different rulesets |
-| `data_viz/heatmap.py` | Seaborn heatmap of draw % and KO % across punch KO and TKO thresholds |
-| `data_viz/DASHBOARDS.md` | Dashboard documentation |
+| **`game/`** | **Rules shared by both versions** |
+| `game/Bout.py` | Single fight simulation logic |
+| `game/Card.py` | Card definitions |
+| `game/FighterDeck.py` | Fighter's draw deck |
+| `game/GameDeck.py` | Full card pool |
+| **`bet_cards/`** | **Bet card images and payouts** |
+| `bet_cards/betting_odds_1_to_5.csv` | Bet card payouts and their average value |
+| **`one_to_six/`** | **The earlier 1 to 6 version** |
+| `one_to_six/main.py` | Parameter sweep entry point |
+| `one_to_six/Simulator.py` | Batch fight simulation |
+| `one_to_six/database.py` | SQLite result storage |
+| `one_to_six/all_results.csv` | Results of the last parameter sweep |
+| `one_to_six/data_viz/` | Streamlit dashboards and a heatmap of the sweep results |

@@ -93,6 +93,7 @@ py -m streamlit run one_to_six/data_viz/rule_comparison_dashboard.py
 | `game/GameDeck.py` | Full card pool |
 | **`bet_cards/`** | **Bet card images and payouts** |
 | `bet_cards/betting_odds_1_to_5.csv` | Bet card payouts and their average value |
+| **`fight_cards/`** | **Printable fight card pages** |
 | **`one_to_six/`** | **The earlier 1 to 6 version** |
 | `one_to_six/main.py` | Parameter sweep entry point |
 | `one_to_six/Simulator.py` | Batch fight simulation |

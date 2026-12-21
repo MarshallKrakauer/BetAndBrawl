@@ -57,6 +57,14 @@ def create_table():
                 )
             """)
 
+        # Add the deck option columns in place so existing results are kept.
+        # Rows saved before these options existed used the defaults (off, 6 cards).
+        cursor = conn.execute("PRAGMA table_info(fight_results)")
+        live_columns = {row[1] for row in cursor.fetchall()}
+        for column, default in (('all_ones_charge', 0), ('num_cancel_cards', 6)):
+            if column not in live_columns:
+                conn.execute(f"ALTER TABLE fight_results ADD COLUMN {column} INTEGER DEFAULT {default}")
+
 
 def load_dataframe(df):
     """Load a fight results DataFrame into the fight_results table.

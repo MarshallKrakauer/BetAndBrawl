@@ -19,7 +19,7 @@ The official version of the game uses cards numbered 1 to 5. Each of the four fi
 | 3 | 6 | - |
 | 4 | 4 | 2 drain |
 | 5 | 4 | 2 drain |
-| Dodge | - | 6 |
+| Cancel | - | 6 |
 
 Changed decks carry over from fight to fight, but each fighter's meter starts every fight at 0. Bet card payouts are in `bet_cards/betting_odds_1_to_5.csv`.
 
@@ -32,7 +32,7 @@ An earlier version used cards numbered 1 to 6, with a punch KO at a gap of five 
 - **Charge and Drain Cards** — raise or lower the fighter's own meter by 1 after the round.
 - **TKO** — winning a set number of consecutive rounds triggers a TKO stoppage.
 - **Punch KO** — winning a round by a large enough value gap triggers an immediate KO.
-- **Dodge Cards** ("cancel" in the code) — force a tie regardless of values, resetting momentum.
+- **Cancel Cards** — force a tie regardless of values, resetting momentum.
 - **Reset Cards** — zero out both fighters' meters after the round (1 to 6 version only).
 
 ### Configurable Rules

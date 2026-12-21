@@ -7,7 +7,7 @@ best swap available from their two cards: either put a good card in their own
 fighter's deck in place of its worst, or put a bad card in the opponent's deck in
 place of its best. Low and high cards therefore leave most often and middle cards
 tend to stay (a U-shaped distribution). The draw bettor makes the swap that most
-raises the chance of a draw: evening out the fighters, adding dodges and removing
+raises the chance of a draw: evening out the fighters, adding cancel cards and removing
 extreme cards.
 
 Not modeled: bets on how a fighter wins, and Bet Card or token turns.
@@ -25,7 +25,7 @@ RED, BLUE, DRAW = 0, 1, 2   # what a player can bet on
 
 # What each card is worth to the fighter holding it, on the scale of plain cards.
 # Measured by how often a fighter wins with the card in an otherwise typical deck.
-DODGE_WORTH = 3.0
+CANCEL_WORTH = 3.0
 CARD_WORTH = {   # (value, charge): worth
     (1, 0): 0.9, (2, 0): 2.1, (3, 0): 3.0, (4, 0): 3.9, (5, 0): 5.0,
     (1, 1): 2.6, (2, 1): 4.1, (4, -1): 1.9, (5, -1): 3.3,
@@ -34,13 +34,13 @@ CARD_WORTH = {   # (value, charge): worth
 # How each trait of the two active decks shifts the chance of a draw. Fitted with a
 # logistic regression on 240,000 simulated fights.
 DRAW_WEIGHT_WORTH_GAP = -0.24   # per point of difference in total card worth
-DRAW_WEIGHT_DODGE = 0.15        # per dodge
+DRAW_WEIGHT_CANCEL = 0.15       # per cancel card
 DRAW_WEIGHT_EXTREME = -0.08     # per point a card's value is away from 3
 
 
 def card_worth(card):
     """Return how much a card helps the fighter holding it."""
-    return DODGE_WORTH if card.is_cancel else CARD_WORTH[card.value, card.charge]
+    return CANCEL_WORTH if card.is_cancel else CARD_WORTH[card.value, card.charge]
 
 
 def choose_sides(split=None, draw_bettor=False):
@@ -92,7 +92,7 @@ def best_draw_swap(hand, decks):
     """
     def evenness(card):
         """Score the traits of one card that do not depend on the rest of the decks."""
-        return DRAW_WEIGHT_DODGE if card.is_cancel else DRAW_WEIGHT_EXTREME * abs(card.value - 3)
+        return DRAW_WEIGHT_CANCEL if card.is_cancel else DRAW_WEIGHT_EXTREME * abs(card.value - 3)
 
     red_worth, blue_worth = (sum(card_worth(card) for card in deck.card_list) for deck in decks)
     options = []

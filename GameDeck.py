@@ -20,8 +20,9 @@ class GameDeck:
             all_ones_charge (bool): If True, all value-1 cards carry a charge effect (+1 meter).
                 If False, only the effect value-1 cards charge; basic value-1 cards have no effect.
             num_cancel_cards (int): Number of cancel cards to include in the deck. Defaults to 6.
-            max_value (int): Highest card value, 5 or 6. The 1-5 deck has six plain 3s,
-                no reset cards, and drains on 4s and 5s. Defaults to 6.
+            max_value (int): Highest card value, 5 or 6. The 1-5 deck has six plain 3s
+                and no reset cards; its 1s, 2s, 4s and 5s each have four plain cards
+                and two that charge (1s, 2s) or drain (4s, 5s). Defaults to 6.
         """
         self.card_list = []
         self.card_list.extend(self._build_cancel_cards(num_cancel_cards))
@@ -33,9 +34,10 @@ class GameDeck:
         return [Card(is_cancel=True) for _ in range(num_cancel_cards)]
 
     def _build_basic_cards(self, all_ones_charge, max_value):
-        ones = [Card(1, True)] * 3 if all_ones_charge else [Card(1, False)] * 3
         if max_value == 5:
-            return ones + [Card(value) for value in (2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5)]
+            ones = [Card(1, all_ones_charge) for _ in range(4)]
+            return ones + [Card(value) for value in (2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)]
+        ones = [Card(1, True)] * 3 if all_ones_charge else [Card(1, False)] * 3
         return ones + [
             Card(2, False), Card(2, False), Card(2, False),
             Card(3, False), Card(3, False), Card(3, False),
@@ -46,7 +48,7 @@ class GameDeck:
 
     def _build_effect_cards(self, max_value):
         if max_value == 5:
-            return [Card(value, True, max_value=5) for value in (1, 1, 1, 2, 2, 2, 4, 4, 4, 5, 5, 5)]
+            return [Card(value, True, max_value=5) for value in (1, 1, 2, 2, 4, 4, 5, 5)]
         return [
             Card(1, True), Card(1, True), Card(1, True),
             Card(2, True), Card(2, True), Card(2, True),

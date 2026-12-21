@@ -1,16 +1,16 @@
 bet_card,pick_order,red_ko,red_decision,draw,blue_decision,blue_ko,average_payout
-Red KO,1,6,3,0,-1,-1,1.63
-Red KO,2,5,2,0,-1,-1,1.19
-Red KO,3,3,2,0,-1,-1,0.69
-Blue KO,1,-1,-1,0,3,6,1.63
-Blue KO,2,-1,-1,0,2,5,1.19
-Blue KO,3,-1,-1,0,2,3,0.69
-Red Decision,1,3,6,1,-1,-1,1.54
-Red Decision,2,2,5,1,-1,-1,1.11
-Red Decision,3,2,3,1,-1,-1,0.75
-Blue Decision,1,-1,-1,1,6,3,1.54
-Blue Decision,2,-1,-1,1,5,2,1.11
-Blue Decision,3,-1,-1,1,3,2,0.75
-Draw,1,-1,3,8,3,-1,1.63
-Draw,2,-1,2,7,2,-1,1.14
-Draw,3,-1,1,6,1,-1,0.64
+Red KO,1,7,3,0,-1,-1,2.15
+Red KO,2,6,2,0,-1,-1,1.62
+Red KO,3,4,2,0,-1,-1,1.20
+Blue KO,1,-1,-1,0,3,7,2.15
+Blue KO,2,-1,-1,0,2,6,1.62
+Blue KO,3,-1,-1,0,2,4,1.20
+Red Decision,1,3,6,1,-1,-1,2.46
+Red Decision,2,2,5,1,-1,-1,1.93
+Red Decision,3,2,3,1,-1,-1,1.28
+Blue Decision,1,-1,-1,1,6,3,2.46
+Blue Decision,2,-1,-1,1,5,2,1.93
+Blue Decision,3,-1,-1,1,3,2,1.28
+Draw,1,-1,3,7,3,-1,2.49
+Draw,2,-1,2,6,2,-1,1.80
+Draw,3,-1,1,5,1,-1,1.10

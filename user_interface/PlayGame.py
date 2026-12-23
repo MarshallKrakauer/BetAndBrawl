@@ -24,6 +24,7 @@ CORNER_COLORS = ((200, 30, 30), (30, 60, 200))
 ROUND_COLORS = {'R': CORNER_COLORS[RED], 'B': CORNER_COLORS[BLUE]}    # draws are black
 BET_COLORS = {'Red': CORNER_COLORS[RED], 'Blue': CORNER_COLORS[BLUE], 'Draw': GRAY,
               'KO': BLACK, 'Decision': BLACK}
+SMOKE_PUFF = ((-6, 2, 3), (6, 2, 3), (0, 3, 4), (-3, -3, 4), (3, -3, 4))    # x, y, radius of each circle
 
 
 class App:
@@ -178,13 +179,22 @@ class App:
     def draw_marks(self, bet_type, x):
         """Mark a bet card's place in its pile as on the printed cards: 3 on the first, 1 on the last.
 
-        Draw cards have squares, decision cards hollow dots, and the rest filled dots.
+        Draw cards have squares, decision cards hollow dots, and the rest filled dots. In the
+        five-bet version, KO cards have puffs of smoke and draw cards have split circles.
         """
         color = BET_COLORS[bet_type.split()[0]]
         count = len(self.game.bet_cards[bet_type]) - self.game.bets_taken[bet_type]
         for i in range(count):
             center = (x + 62 + round((i - (count - 1) / 2) * 28), 562)
-            if bet_type == 'Draw':
+            if bet_type == 'KO':
+                for grow, shade in ((1, BLACK), (0, LIGHT)):    # the larger black puff is the outline
+                    for dx, dy, radius in SMOKE_PUFF:
+                        spot = center[0] + dx, center[1] + dy
+                        pygame.draw.circle(self.screen, shade, spot, radius + grow)
+            elif bet_type == 'Draw' and self.five_bets:
+                pygame.draw.circle(self.screen, BLACK, center, 8, 1)
+                pygame.draw.line(self.screen, BLACK, (center[0], center[1] - 7), (center[0], center[1] + 7))
+            elif bet_type == 'Draw':
                 rect = pygame.Rect(0, 0, 13, 13)
                 rect.center = center
                 pygame.draw.rect(self.screen, BLACK, rect, 1)

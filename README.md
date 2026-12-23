@@ -102,7 +102,8 @@ py -m streamlit run one_to_six/data_viz/rule_comparison_dashboard.py
 | `game/Card.py` | Card definitions |
 | `game/FighterDeck.py` | Fighter's draw deck |
 | `game/GameDeck.py` | Full card pool |
-| **`bet_cards/`** | **Bet card images and payouts** |
+| **`bet_cards/`** | **Printable five-bet cards, and payouts** |
+| `bet_cards/archive/` | Printable cards for the regular version |
 | `bet_cards/betting_odds_1_to_5.csv` | Bet card payouts and their average value |
 | **`fight_cards/`** | **Printable fight card pages** |
 | **`player_aid/`** | **One-page rules summary** |

@@ -46,6 +46,15 @@ An earlier version used cards numbered 1 to 6, with a punch KO at a gap of five 
 | Fight Allows Draw | Whether equal round wins results in a draw or decision |
 | Starting Meter | Red Corner Starting Meter Advantage |
 
+## Playing the Game
+
+Play a simple version against three CPU players. It needs `pygame` and `pandas`:
+```
+py -3.13 -m user_interface.PlayGame
+```
+
+Bets on the tournament result are not included yet.
+
 ## Running the Simulator
 
 Install dependencies:
@@ -95,6 +104,9 @@ py -m streamlit run one_to_six/data_viz/rule_comparison_dashboard.py
 | `bet_cards/betting_odds_1_to_5.csv` | Bet card payouts and their average value |
 | **`fight_cards/`** | **Printable fight card pages** |
 | **`player_aid/`** | **One-page rules summary** |
+| **`user_interface/`** | **Playable pygame version** |
+| `user_interface/PlayGame.py` | The game window |
+| `user_interface/GameEngine.py` | Turn rules, betting and CPU players |
 | **`one_to_six/`** | **The earlier 1 to 6 version** |
 | `one_to_six/main.py` | Parameter sweep entry point |
 | `one_to_six/Simulator.py` | Batch fight simulation |

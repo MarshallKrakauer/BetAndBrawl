@@ -15,7 +15,7 @@ from user_interface.GameEngine import HUMAN, PLAYERS, Game, build_five_bet_cards
 WIDTH, HEIGHT = 1000, 720
 PANEL_X = 700            # left edge of the scoreboard
 CPU_DELAY = 900          # milliseconds before each CPU turn
-ROUND_DELAY = 5000       # milliseconds before each round of a fight
+ROUND_DELAY = 3000       # milliseconds before each round of a fight
 CARD_SIZE = (80, 100)
 
 WHITE, BLACK, GRAY = (255, 255, 255), (0, 0, 0), (110, 110, 110)

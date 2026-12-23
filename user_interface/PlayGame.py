@@ -2,11 +2,14 @@
 
 Run from the main project folder:
     py -3.13 -m user_interface.PlayGame
+
+Add "five" to the end to try the five-bet version: Red, Blue, Draw, KO or Decision Victory.
 """
+import sys
 import pygame
 from GameSimulator import FIGHTERS, SWAPS_PER_FIGHT
 from RiggedSimulator import BLUE, RED
-from user_interface.GameEngine import BET_TYPES, HUMAN, PLAYERS, Game, cpu_turn
+from user_interface.GameEngine import HUMAN, PLAYERS, Game, build_five_bet_cards, cpu_turn
 
 
 WIDTH, HEIGHT = 1000, 720
@@ -19,21 +22,23 @@ WHITE, BLACK, GRAY = (255, 255, 255), (0, 0, 0), (110, 110, 110)
 LIGHT, YELLOW, GOLD = (225, 225, 225), (255, 240, 150), (240, 190, 40)
 CORNER_COLORS = ((200, 30, 30), (30, 60, 200))
 ROUND_COLORS = {'R': CORNER_COLORS[RED], 'B': CORNER_COLORS[BLUE]}    # draws are black
-BET_COLORS = {'Red': CORNER_COLORS[RED], 'Blue': CORNER_COLORS[BLUE], 'Draw': GRAY}
+BET_COLORS = {'Red': CORNER_COLORS[RED], 'Blue': CORNER_COLORS[BLUE], 'Draw': GRAY,
+              'KO': BLACK, 'Decision': BLACK}
 
 
 class App:
     """Draws the game and turns mouse clicks into moves."""
 
-    def __init__(self):
+    def __init__(self, five_bets=False):
+        self.five_bets = five_bets
         pygame.init()
-        pygame.display.set_caption('Bet & Brawl')
+        pygame.display.set_caption('Bet & Brawl' + (' (five bets)' if five_bets else ''))
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.fonts = {size: pygame.font.SysFont('arial', size) for size in (14, 16, 20, 28, 36)}
         self.new_game()
 
     def new_game(self):
-        self.game = Game()
+        self.game = Game(build_five_bet_cards() if self.five_bets else None)
         self.selected = None    # index of the chosen card in your hand
         self.wait = CPU_DELAY
         self.round_wait = ROUND_DELAY
@@ -140,7 +145,7 @@ class App:
         self.text('Playing a card earns 1 coin.', 230, 420)
 
         self.text('Bet cards', 20, 495, 20)
-        for column, bet_type in enumerate(BET_TYPES):
+        for column, bet_type in enumerate(self.game.bet_cards):
             self.draw_bet(bet_type, 20 + column * 132)
 
         if not self.my_turn:
@@ -179,8 +184,14 @@ class App:
         if card is None:
             self.text('None left', x + 62, 600, 16, GRAY, center=True)
             return
-        for row, (result, payout) in enumerate(card.items()):
-            self.text(result.replace('_', ' ').title().replace('Ko', 'KO'), x + 8, 558 + row * 22, 14)
+        if bet_type in ('Red', 'Blue'):
+            rows = {'Red wins': card['red_ko'], 'Blue wins': card['blue_ko'], 'Draw': card['draw']}
+        elif self.five_bets:
+            rows = {'KO': card['red_ko'], 'Dec. victory': card['red_decision'], 'Draw': card['draw']}
+        else:
+            rows = {result.replace('_', ' ').title().replace('Ko', 'KO'): card[result] for result in card}
+        for row, (result, payout) in enumerate(rows.items()):
+            self.text(result, x + 8, 558 + row * 22, 14)
             self.text(f'{payout:+d}' if payout else '0', x + 96, 558 + row * 22, 14)
 
     def draw_fight(self):
@@ -267,4 +278,4 @@ class App:
 
 
 if __name__ == '__main__':
-    App().run()
+    App(five_bets='five' in sys.argv[1:]).run()

@@ -25,7 +25,9 @@ PLAYERS = ('You', 'CPU 1', 'CPU 2', 'CPU 3')
 HUMAN = 0
 BET_TYPES = ('Red KO', 'Red Decision', 'Draw', 'Blue Decision', 'Blue KO')
 BET_SIDES = {'Red KO': RED, 'Red Decision': RED, 'Draw': DRAW,
-             'Blue Decision': BLUE, 'Blue KO': BLUE}
+             'Blue Decision': BLUE, 'Blue KO': BLUE,
+             # The five-bet version
+             'Red': RED, 'Blue': BLUE, 'KO': 'KO', 'Decision Victory': 'Decision'}
 RESULTS = ('red_ko', 'red_decision', 'draw', 'blue_decision', 'blue_ko')
 
 CPU_BEST_SWAP_CHANCE = 0.75    # otherwise the CPU swaps at random
@@ -51,6 +53,27 @@ def load_bet_cards():
     return cards
 
 
+def build_five_bet_cards(fighter=(4, 3, 2), ko=(4, 3, 2), decision=(6, 5, 4)):
+    """Build the cards for the five-bet version: Red, Blue, Draw, KO and Decision Victory.
+
+    Red and Blue pay however that fighter wins, and KO and Decision Victory pay whoever wins.
+    Those four pay 0 on a draw and -1 when wrong. Draw cards are the usual ones.
+
+    Args:
+        fighter, ko, decision (tuple[int, int, int]): Payouts from first to last pick.
+    """
+    def stack(payouts, wins):
+        return [{result: 0 if result == 'draw' else payout if wins(result) else -1
+                 for result in RESULTS} for payout in payouts]
+    return {
+        'Red': stack(fighter, lambda result: result.startswith('red')),
+        'Blue': stack(fighter, lambda result: result.startswith('blue')),
+        'Draw': load_bet_cards()['Draw'],
+        'KO': stack(ko, lambda result: result.endswith('ko')),
+        'Decision Victory': stack(decision, lambda result: result.endswith('decision')),
+    }
+
+
 def result_key(winner, is_ko):
     """Turn a fight's winner into a payout column, such as 'red_ko'."""
     if winner == 'draw':
@@ -68,8 +91,14 @@ class Game:
         'over':    the game has finished.
     """
 
-    def __init__(self):
-        self.bet_cards = load_bet_cards()
+    def __init__(self, bet_cards=None):
+        """Deal a new game.
+
+        Args:
+            bet_cards (dict | None): Bet cards as returned by build_five_bet_cards, or
+                None for the regular ones.
+        """
+        self.bet_cards = bet_cards or load_bet_cards()
         self.supply = FightCardSupply()
         self.decks = {name: FighterDeck(MAX_CARD_VALUE) for name in FIGHTERS}
         self.starting_card_ids = {id(card) for deck in self.decks.values() for card in deck.card_list}
@@ -114,7 +143,7 @@ class Game:
         self.cards_added = 0
         self.bets = [[] for _ in PLAYERS]    # (bet type, card) pairs
         self.hands = [[] for _ in PLAYERS]
-        self.bets_taken = dict.fromkeys(BET_TYPES, 0)
+        self.bets_taken = dict.fromkeys(self.bet_cards, 0)
         self.payouts = [0] * len(PLAYERS)
         self.result = None
         self.rounds = []
@@ -145,7 +174,7 @@ class Game:
 
     def can_act(self):
         """Whether the current player has a fight card to play or a bet card to take."""
-        return bool(self.hands[self.current]) or any(self.next_bet(bet) for bet in BET_TYPES)
+        return bool(self.hands[self.current]) or any(self.next_bet(bet) for bet in self.bet_cards)
 
     def take_bet(self, bet_type):
         """The current player takes the top bet card of a pile."""
@@ -291,16 +320,37 @@ def best_bet(game):
     """
     others = [bets for player, bets in enumerate(game.bets) if player != game.current]
     crowd = {side: sum(any(BET_SIDES[bet_type] == side for bet_type, _ in bets) for bets in others)
-             for side in (RED, BLUE, DRAW)}
+             for side in set(BET_SIDES.values())}
     chances = estimate_results(game)
     options = []
-    for bet_type in BET_TYPES:
+    for bet_type in game.bet_cards:
         card = game.next_bet(bet_type)
         if card is not None and not (bet_type == 'Draw' and crowd[DRAW]):
             expected = sum(chances[result] * card[result] for result in RESULTS)
             options.append((expected - CPU_CROWD_PENALTY * crowd[BET_SIDES[bet_type]], bet_type))
     random.shuffle(options)    # so ties do not always go to the same bet type
     return max(options, key=lambda option: option[0], default=None)
+
+
+def best_method_swap(game, hand, method):
+    """Find the swap that makes a KO or a decision most likely, by imagining fights.
+
+    Returns:
+        tuple[int, int, int]: Arguments for Game.play_card.
+    """
+    options = []
+    for i, new_card in enumerate(hand):
+        for side, deck in enumerate(game.active_decks):
+            tried = set()
+            for out, old_card in enumerate(deck.card_list):
+                if card_name(old_card) in tried:
+                    continue
+                tried.add(card_name(old_card))
+                deck.card_list[out] = new_card
+                chances = estimate_results(game)
+                deck.card_list[out] = old_card
+                options.append((chances[f'red_{method}'] + chances[f'blue_{method}'], i, side, out))
+    return max(options, key=lambda option: option[0])[1:]
 
 
 def cpu_turn(game):
@@ -317,6 +367,9 @@ def cpu_turn(game):
     decks = game.active_decks
     if bets and random.random() < CPU_BEST_SWAP_CHANCE:
         side = BET_SIDES[bets[0][0]]
+        if side in ('KO', 'Decision'):
+            game.play_card(*best_method_swap(game, hand, side.lower()))
+            return
         played, deck, out = (best_draw_swap(hand, decks) if side == DRAW
                              else best_swap(hand, decks, side))
         game.play_card(played, decks.index(deck), out)

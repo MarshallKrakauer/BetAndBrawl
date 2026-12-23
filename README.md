@@ -53,6 +53,8 @@ Play a simple version against three CPU players. It needs `pygame` and `pandas`:
 py -3.13 -m user_interface.PlayGame
 ```
 
+Add `five` to the end to try an experimental version with five bets: Red, Blue, Draw, KO or Decision Victory.
+
 Bets on the tournament result are not included yet.
 
 ## Running the Simulator

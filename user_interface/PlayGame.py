@@ -25,7 +25,8 @@ CORNER_COLORS = ((200, 30, 30), (30, 60, 200))
 ROUND_COLORS = {'R': CORNER_COLORS[RED], 'B': CORNER_COLORS[BLUE]}    # draws are black
 BET_COLORS = {'Red': CORNER_COLORS[RED], 'Blue': CORNER_COLORS[BLUE], 'Draw': GRAY,
               'KO': BLACK, 'Decision': BLACK}
-GAVEL_IMAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bet_cards', 'gavel.png')
+IMAGE_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bet_cards')
+MARK_IMAGES = {'KO': ('explosion.png', (24, 19)), 'Decision Victory': ('gavel.png', (24, 17))}
 
 
 class App:
@@ -37,7 +38,10 @@ class App:
         pygame.display.set_caption('Bet & Brawl' + (' (five bets)' if five_bets else ''))
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.fonts = {size: pygame.font.SysFont('arial', size) for size in (14, 16, 20, 28, 36)}
-        self.gavel = pygame.transform.smoothscale(pygame.image.load(GAVEL_IMAGE).convert_alpha(), (24, 17))
+        self.mark_images = {}
+        for bet_type, (file_name, size) in MARK_IMAGES.items():
+            image = pygame.image.load(os.path.join(IMAGE_FOLDER, file_name)).convert_alpha()
+            self.mark_images[bet_type] = pygame.transform.smoothscale(image, size)
         self.new_game()
 
     def new_game(self):
@@ -182,19 +186,16 @@ class App:
         """Mark a bet card's place in its pile as on the printed cards: 3 on the first, 1 on the last.
 
         Draw cards have squares, decision cards hollow dots, and the rest filled dots. In the
-        five-bet version, KO cards have Xs, draw cards split circles, and decision
+        five-bet version, KO cards have explosions, draw cards split circles, and decision
         cards gavels.
         """
         color = BET_COLORS[bet_type.split()[0]]
         count = len(self.game.bet_cards[bet_type]) - self.game.bets_taken[bet_type]
         for i in range(count):
             center = (x + 62 + round((i - (count - 1) / 2) * 28), 562)
-            if bet_type == 'KO':
-                for slope in (1, -1):
-                    start, end = ((center[0] + dx, center[1] + dx * slope) for dx in (-6, 6))
-                    pygame.draw.line(self.screen, BLACK, start, end, 4)
-            elif bet_type == 'Decision Victory':
-                self.screen.blit(self.gavel, self.gavel.get_rect(center=center))
+            if bet_type in self.mark_images:
+                image = self.mark_images[bet_type]
+                self.screen.blit(image, image.get_rect(center=center))
             elif bet_type == 'Draw' and self.five_bets:
                 pygame.draw.circle(self.screen, BLACK, center, 8, 1)
                 pygame.draw.line(self.screen, BLACK, (center[0], center[1] - 7), (center[0], center[1] + 7))

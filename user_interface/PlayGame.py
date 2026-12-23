@@ -15,8 +15,9 @@ CPU_DELAY = 900          # milliseconds before each CPU turn
 CARD_SIZE = (80, 100)
 
 WHITE, BLACK, GRAY = (255, 255, 255), (0, 0, 0), (110, 110, 110)
-LIGHT, YELLOW = (225, 225, 225), (255, 240, 150)
+LIGHT, YELLOW, GOLD = (225, 225, 225), (255, 240, 150), (240, 190, 40)
 CORNER_COLORS = ((200, 30, 30), (30, 60, 200))
+ROUND_COLORS = {'R': CORNER_COLORS[RED], 'B': CORNER_COLORS[BLUE]}    # draws are black
 BET_COLORS = {'Red': CORNER_COLORS[RED], 'Blue': CORNER_COLORS[BLUE], 'Draw': GRAY}
 
 
@@ -105,7 +106,8 @@ class App:
     def draw_heading(self):
         game = self.game
         self.text(game.title, 20, 14, 28)
-        self.text(f'{game.red} (red)  vs  {game.blue} (blue)', 330, 20, 20)
+        self.text(f'{game.red} (red)  vs  {game.blue} (blue)', 255, 20, 20)
+        self.draw_tracker()
 
     def draw_actions(self):
         game = self.game
@@ -124,7 +126,6 @@ class App:
         for i, card in enumerate(game.hands[HUMAN]):
             action = (lambda index=i: self.select(index)) if self.my_turn else None
             self.card(card, 20 + i * 92, 378, action, YELLOW if i == self.selected else WHITE)
-        self.text(f'Cards added: {game.cards_added} of {SWAPS_PER_FIGHT}', 230, 390, 20)
         self.text('Playing a card earns 1 coin.', 230, 420)
 
         self.text('Bet cards', 20, 495, 20)
@@ -138,6 +139,25 @@ class App:
         else:
             message = 'Your turn: click one of your fight cards, or take a bet card.'
         self.text(message, 20, 684, 20)
+
+    def draw_tracker(self):
+        """Draw the six squares: coins left while betting, round winners during the fight."""
+        game = self.game
+        betting = game.phase == 'actions'
+        coins = SWAPS_PER_FIGHT - game.cards_added
+        for i in range(SWAPS_PER_FIGHT):
+            fill = WHITE
+            if not betting and i < len(game.rounds):
+                fill = ROUND_COLORS.get(game.rounds[i]['winner'], BLACK)
+            rect = self.button((436 + i * 42, 8, 36, 36), None, fill)
+            if betting and i < coins:
+                pygame.draw.circle(self.screen, GOLD, rect.center, 13)
+                pygame.draw.circle(self.screen, BLACK, rect.center, 13, 1)
+        if betting:
+            words = 'Last coin: next fight card starts the fight!' if coins == 1 else f'{coins} coins left before the fight'
+        else:
+            words = 'Round winners (black = draw)'
+        self.text(words, 436, 47, 14, GRAY)
 
     def draw_bet(self, bet_type, x):
         """Draw the top bet card of a pile with its payouts."""

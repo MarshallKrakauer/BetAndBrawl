@@ -175,6 +175,22 @@ class App:
             words = 'Round winners (black = draw)'
         self.text(words, 436, 47, 14, GRAY)
 
+    def draw_marks(self, bet_type, x):
+        """Mark a bet card's place in its pile as on the printed cards: 3 on the first, 1 on the last.
+
+        Draw cards have squares, decision cards hollow dots, and the rest filled dots.
+        """
+        color = BET_COLORS[bet_type.split()[0]]
+        count = len(self.game.bet_cards[bet_type]) - self.game.bets_taken[bet_type]
+        for i in range(count):
+            center = (x + 62 + round((i - (count - 1) / 2) * 28), 562)
+            if bet_type == 'Draw':
+                rect = pygame.Rect(0, 0, 13, 13)
+                rect.center = center
+                pygame.draw.rect(self.screen, BLACK, rect, 1)
+            else:
+                pygame.draw.circle(self.screen, color, center, 7, 2 if 'Decision' in bet_type else 0)
+
     def draw_bet(self, bet_type, x):
         """Draw the top bet card of a pile with its payouts."""
         card = self.game.next_bet(bet_type)
@@ -184,6 +200,7 @@ class App:
         if card is None:
             self.text('None left', x + 62, 600, 16, GRAY, center=True)
             return
+        self.draw_marks(bet_type, x)
         if bet_type in ('Red', 'Blue'):
             rows = {'Red wins': card['red_ko'], 'Blue wins': card['blue_ko'], 'Draw': card['draw']}
         elif self.five_bets:
@@ -191,8 +208,8 @@ class App:
         else:
             rows = {result.replace('_', ' ').title().replace('Ko', 'KO'): card[result] for result in card}
         for row, (result, payout) in enumerate(rows.items()):
-            self.text(result, x + 8, 558 + row * 22, 14)
-            self.text(f'{payout:+d}' if payout else '0', x + 96, 558 + row * 22, 14)
+            self.text(result, x + 8, 574 + row * 19, 14)
+            self.text(f'{payout:+d}' if payout else '0', x + 96, 574 + row * 19, 14)
 
     def draw_fight(self):
         game = self.game

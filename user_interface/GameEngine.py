@@ -30,6 +30,7 @@ RESULTS = ('red_ko', 'red_decision', 'draw', 'blue_decision', 'blue_ko')
 
 CPU_BEST_SWAP_CHANCE = 0.75    # otherwise the CPU swaps at random
 CPU_EXTRA_BET_VALUE = 1.5      # a CPU that already has a bet takes another above this
+CPU_CROWD_PENALTY = 1.0        # coins a bet seems worse per other player on that side
 CPU_PRACTICE_FIGHTS = 100      # fights a CPU imagines to judge its bets
 
 ODDS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -280,21 +281,24 @@ def estimate_results(game):
 
 
 def best_bet(game):
-    """Find the open bet with the highest expected payout for the current player.
+    """Find the open bet that looks best to the current player.
 
-    A CPU never joins another player's draw bet, since draws are hard to share.
+    Bets look worse the more other players are on the same side. Otherwise every CPU
+    would reach the same answer and back the same fighter. A CPU also never joins another player's draw bet.
 
     Returns:
-        tuple[float, str] | None: Expected payout and bet type, or None if no bet is left.
+        tuple[float, str] | None: Expected payout less the crowd penalty, and bet type, or None if no bet is left.
     """
     others = [bets for player, bets in enumerate(game.bets) if player != game.current]
-    draw_taken = any(bet_type == 'Draw' for bets in others for bet_type, _ in bets)
+    crowd = {side: sum(any(BET_SIDES[bet_type] == side for bet_type, _ in bets) for bets in others)
+             for side in (RED, BLUE, DRAW)}
     chances = estimate_results(game)
     options = []
     for bet_type in BET_TYPES:
         card = game.next_bet(bet_type)
-        if card is not None and not (bet_type == 'Draw' and draw_taken):
-            options.append((sum(chances[result] * card[result] for result in RESULTS), bet_type))
+        if card is not None and not (bet_type == 'Draw' and crowd[DRAW]):
+            expected = sum(chances[result] * card[result] for result in RESULTS)
+            options.append((expected - CPU_CROWD_PENALTY * crowd[BET_SIDES[bet_type]], bet_type))
     random.shuffle(options)    # so ties do not always go to the same bet type
     return max(options, key=lambda option: option[0], default=None)
 

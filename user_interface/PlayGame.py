@@ -12,6 +12,7 @@ from user_interface.GameEngine import BET_TYPES, HUMAN, PLAYERS, Game, cpu_turn
 WIDTH, HEIGHT = 1000, 720
 PANEL_X = 700            # left edge of the scoreboard
 CPU_DELAY = 900          # milliseconds before each CPU turn
+ROUND_DELAY = 5000       # milliseconds before each round of a fight
 CARD_SIZE = (80, 100)
 
 WHITE, BLACK, GRAY = (255, 255, 255), (0, 0, 0), (110, 110, 110)
@@ -35,6 +36,7 @@ class App:
         self.game = Game()
         self.selected = None    # index of the chosen card in your hand
         self.wait = CPU_DELAY
+        self.round_wait = ROUND_DELAY
         self.buttons = []       # (rectangle, function) pairs, rebuilt on every draw
 
     @property
@@ -44,12 +46,21 @@ class App:
     # ---- Input ----
 
     def update(self, milliseconds):
-        """Let a CPU player act once its delay has passed."""
+        """Let a CPU player act, or play the next round, once its delay has passed."""
+        if self.game.phase == 'fight':
+            self.round_wait -= milliseconds
+            if self.round_wait <= 0:
+                self.play_round()
+            return
         if self.game.phase == 'actions' and not self.my_turn:
             self.wait -= milliseconds
             if self.wait <= 0:
                 cpu_turn(self.game)
                 self.wait = CPU_DELAY
+
+    def play_round(self):
+        self.game.play_round()
+        self.round_wait = ROUND_DELAY
 
     def click(self, position):
         for rect, action in self.buttons:
@@ -192,8 +203,10 @@ class App:
         self.text('Yellow cards won the round.', 20, 430, 16, GRAY)
 
         if game.phase == 'fight':
-            rect = self.button((20, 600, 220, 56), game.play_round)
-            self.text('Next round' if game.rounds else 'Start fight', *rect.center, 20, center=True)
+            seconds = max(1, -(-self.round_wait // 1000))    # rounded up
+            self.text(f'Round {len(game.rounds) + 1} in {seconds}...', 20, 460, 28)
+            rect = self.button((20, 600, 220, 56), self.play_round)
+            self.text('Skip the wait', *rect.center, 20, center=True)
             return
 
         self.text(game.result_text, 20, 460, 28)
